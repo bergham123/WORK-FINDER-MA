@@ -4,7 +4,10 @@ main = "src/index.js"
 compatibility_date = "2026-12-11"
 
 [vars]
+# ...
+
+ALLOWED_ORIGIN = "https://work-finder-ma.velora.workers.dev/"
+GITHUB_BRANCH = "main"
 GITHUB_OWNER = "bergham123"
 GITHUB_REPO = "WORK-FINDER-MA"
-GITHUB_BRANCH = "main"
-ALLOWED_ORIGIN = "https://work-finder-ma.velora.workers.dev/"
+# ...
