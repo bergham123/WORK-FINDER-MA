@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>WORK FINDER MA</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    :root{--bg:#0b1220;--panel:#121d30;--panel2:#18263d;--line:#293b56;--text:#eef4ff;--muted:#9fb0c8;--blue:#3b82f6;--cyan:#22d3ee;--green:#22c55e;--red:#fb7185}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#19345b 0,transparent 35%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+    .wrap{max-width:1180px;margin:auto;padding:24px}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:24px}.brand{font-size:24px;font-weight:900;letter-spacing:.5px}.brand span{color:var(--cyan)}.sub{color:var(--muted);font-size:13px;margin-top:6px}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap}.tab,button{border:0;border-radius:12px;padding:12px 16px;background:var(--panel2);color:var(--text);font-weight:700;cursor:pointer}.tab.active,button.primary{background:linear-gradient(110deg,#2563eb,#0891b2)}button:disabled{opacity:.5;cursor:not-allowed}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.card{background:linear-gradient(160deg,rgba(24,38,61,.98),rgba(16,27,44,.98));border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 18px 50px #0003}.card h2{margin:0 0 7px;font-size:20px}.muted{color:var(--muted);font-size:13px;line-height:1.7}.field{margin:13px 0}.field label{display:block;color:#c7d5e8;font-size:13px;margin-bottom:7px}.field input,.field select,.field textarea{width:100%;padding:12px 13px;border-radius:11px;border:1px solid var(--line);background:#0c1728;color:var(--text);outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--cyan)}.field textarea{min-height:82px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.check{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:#c7d5e8;line-height:1.7;margin:14px 0}.check input{margin-top:4px}.full{width:100%}.hidden{display:none!important}.notice{padding:12px 14px;border-radius:12px;margin:12px 0;font-size:13px;line-height:1.7;background:#172b43;border:1px solid #315071}.notice.error{background:#3a1c2a;border-color:#7f3349}.notice.ok{background:#123528;border-color:#216b4a}.pill{display:inline-block;padding:5px 10px;border-radius:99px;background:#123a4c;color:#67e8f9;font-size:12px}.dashhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.stats{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}.stat{background:#0d192a;border:1px solid var(--line);border-radius:13px;padding:12px 16px;min-width:130px}.stat b{display:block;font-size:22px;color:var(--cyan);margin-top:5px}.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:15px}.person{background:#0d192a;border:1px solid var(--line);border-radius:15px;padding:15px}.person h3{margin:0 0 7px}.person p{color:var(--muted);font-size:13px;line-height:1.7;margin:5px 0}.map{height:350px;border-radius:15px;border:1px solid var(--line);overflow:hidden;margin-top:10px}.small{font-size:11px;color:var(--muted)}.footer{text-align:center;color:#71839d;font-size:12px;margin:28px 0 10px}
+    @media(max-width:760px){.wrap{padding:14px}.grid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.row{grid-template-columns:1fr}.card{padding:17px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div><div class="brand">WORK FINDER <span>MA</span></div><div class="sub">منصة ربط الباحثين عن العمل بالشركات في المغرب</div></div>
+    <div class="tabs">
+      <button class="tab active" data-view="user">تسجيل الباحث عن عمل</button>
+      <button class="tab" data-view="admin">فضاء الشركات</button>
+    </div>
+  </header>
+
+  <section id="userView" class="card">
+    <h2>إنشاء ملف باحث عن عمل</h2><p class="muted">عمّر المعلومات ديالك وحدد موقعك على الخريطة. الحقول اللي عليها * ضرورية.</p>
+    <form id="userForm">
+      <div class="row">
+        <div class="field"><label>الاسم الكامل *</label><input name="name" required maxlength="90" placeholder="مثلاً: محمد العلوي"></div>
+        <div class="field"><label>رقم الهاتف *</label><input name="phone" required placeholder="+2126XXXXXXXX"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>WhatsApp (اختياري)</label><input name="whatsapp" placeholder="+2126XXXXXXXX"></div>
+        <div class="field"><label>المدينة *</label><select name="city" id="city" required><option value="rabat">الرباط</option><option value="oujda">وجدة</option></select></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>السن *</label><input name="age" type="number" min="18" max="80" required></div>
+        <div class="field"><label>نوع العمل</label><select name="jobType"><option value="both">مؤقت أو دائم</option><option value="temporary">مؤقت</option><option value="permanent">دائم</option></select></div>
+      </div>
+      <div class="field"><label>المهارات (فصل بينها بفاصلة) *</label><input name="skills" required placeholder="البناء، الكهرباء، السياقة، التنظيف"></div>
+      <div class="field"><label>ملاحظات إضافية (اختياري)</label><textarea name="notes" maxlength="500" placeholder="التجربة، التوفر، معلومات مفيدة..."></textarea></div>
+      <div class="field"><label>حدد موقعك على الخريطة *</label><div class="muted">ضغط على الخريطة باش تحدد المكان ديالك. تقدر تحرك العلامة.</div><div id="userMap" class="map"></div></div>
+      <div class="row">
+        <div class="field"><label>Latitude *</label><input name="latitude" id="latitude" required readonly></div>
+        <div class="field"><label>Longitude *</label><input name="longitude" id="longitude" required readonly></div>
+      </div>
+      <label class="check"><input type="checkbox" name="consent" required><span>أوافق على معالجة المعلومات ديالي واستعمالها من طرف الشركات المسجلة للتواصل معي بخصوص فرص العمل. نقدر نطلب حذف ملفي لاحقاً.</span></label>
+      <button class="primary full" type="submit">تسجيل المعلومات</button>
+      <div id="userMessage" aria-live="polite"></div>
+    </form>
+  </section>
+
+  <section id="adminView" class="hidden">
+    <div class="grid">
+      <div class="card">
+        <h2>تسجيل شركة جديدة</h2><p class="muted">التسجيل محمي بكود دعوة يعطيه مسؤول المنصة.</p>
+        <form id="registerForm">
+          <div class="field"><label>اسم الشركة *</label><input name="companyName" required></div>
+          <div class="field"><label>اسم المستخدم *</label><input name="username" required minlength="3" maxlength="40" placeholder="nvidia"></div>
+          <div class="field"><label>البريد الإلكتروني *</label><input name="gmail" type="email" required></div>
+          <div class="field"><label>كلمة المرور (10 أحرف على الأقل) *</label><input name="password" type="password" required minlength="10"></div>
+          <div class="field"><label>كود دعوة الشركة *</label><input name="inviteCode" type="password" required></div>
+          <button class="primary full" type="submit">إنشاء حساب الشركة</button>
+          <div id="registerMessage" aria-live="polite"></div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>دخول الشركات</h2><p class="muted">دخل بحساب الشركة باش توصل للبحث عن المرشحين.</p>
+        <form id="loginForm">
+          <div class="field"><label>اسم المستخدم</label><input name="username" required></div>
+          <div class="field"><label>كلمة المرور</label><input name="password" type="password" required></div>
+          <button class="primary full" type="submit">تسجيل الدخول</button>
+          <div id="loginMessage" aria-live="polite"></div>
+        </form>
+      </div>
+    </div>
+    <div id="dashboard" class="card hidden" style="margin-top:18px">
+      <div class="dashhead"><div><h2 id="companyTitle">لوحة الشركة</h2><div class="muted">البحث في ملفات الباحثين عن العمل</div></div><button id="logoutBtn">تسجيل الخروج</button></div>
+      <div class="stats"><div class="stat">رصيد النقاط<b id="points">0</b></div><div class="stat">عدد النتائج<b id="resultCount">0</b></div></div>
+      <form id="searchForm">
+        <div class="row">
+          <div class="field"><label>المدينة</label><select name="city"><option value="rabat">الرباط</option><option value="oujda">وجدة</option></select></div>
+          <div class="field"><label>المهارة</label><input name="skill" placeholder="مثلاً: كهرباء"></div>
+        </div>
+        <div class="field"><label>بحث بالاسم أو كلمة من الملاحظات (اختياري)</label><input name="keyword" placeholder="اكتب كلمة للبحث"></div>
+        <button class="primary" type="submit">بحث عن المرشحين</button>
+        <div id="searchMessage" aria-live="polite"></div>
+      </form>
+      <div id="results" class="results"></div>
+      <div id="resultsMap" class="map hidden"></div>
+      <p class="small">رقم الهاتف مخفي في نتائج البحث. الإرسال المباشر للرسائل غير مفعل في هذه النسخة التجريبية.</p>
+    </div>
+  </section>
+  <div class="footer">WORK FINDER MA · Prototype · OpenStreetMap</div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const API = "/api/action";
+const $ = (id) => document.getElementById(id);
+let userMap, userMarker, resultsMap, resultsLayer;
+let loggedIn = false;
+
+async function api(action, data = {}) {
+  const response = await fetch(API, {
+    method: "POST",
+    credentials: "same-origin",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({action, ...data})
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || !result.success) throw new Error(result.error || "حدث خطأ غير معروف.");
+  return result;
+}
+function message(id, text, type="error") {
+  $(id).innerHTML = `<div class="notice ${type}">${escapeHtml(text)}</div>`;
+}
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function switchView(view) {
+  $("userView").classList.toggle("hidden", view !== "user");
+  $("adminView").classList.toggle("hidden", view !== "admin");
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+  if (view === "user") setTimeout(() => userMap && userMap.invalidateSize(), 100);
+}
+document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => switchView(b.dataset.view)));
+
+function initUserMap() {
+  if (userMap) return;
+  userMap = L.map("userMap").setView([34.0209, -6.8416], 6);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  }).addTo(userMap);
+  function setMarker(lat, lng) {
+    $("latitude").value = lat.toFixed(6);
+    $("longitude").value = lng.toFixed(6);
+    if (!userMarker) userMarker = L.marker([lat,lng], {draggable:true}).addTo(userMap);
+    else userMarker.setLatLng([lat,lng]);
+    userMarker.on("dragend", e => {
+      const p = e.target.getLatLng();
+      $("latitude").value = p.lat.toFixed(6);
+      $("longitude").value = p.lng.toFixed(6);
+    });
+  }
+  userMap.on("click", e => setMarker(e.latlng.lat, e.latlng.lng));
+  setTimeout(() => userMap.invalidateSize(), 150);
+}
+initUserMap();
+
+$("userForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const form = new FormData(e.currentTarget);
+  const skills = String(form.get("skills") || "").split(",").map(x=>x.trim()).filter(Boolean);
+  const payload = {
+    name: form.get("name"), phone: form.get("phone"), whatsapp: form.get("whatsapp"),
+    city: form.get("city"), age: Number(form.get("age")),
+    latitude: Number(form.get("latitude")), longitude: Number(form.get("longitude")),
+    skills, notes: form.get("notes"), jobType: form.get("jobType"),
+    consent: form.get("consent") === "on"
+  };
+  try {
+    const result = await api("user_register", payload);
+    message("userMessage", result.message + " رقم التسجيل: " + result.userId, "ok");
+    e.currentTarget.reset();
+    $("latitude").value = ""; $("longitude").value = "";
+    if (userMarker) { userMap.removeLayer(userMarker); userMarker = null; }
+  } catch(err) { message("userMessage", err.message); }
+});
+
+$("registerForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = new FormData(e.currentTarget);
+  try {
+    const result = await api("admin_register", Object.fromEntries(f.entries()));
+    message("registerMessage", result.message, "ok");
+    e.currentTarget.reset();
+  } catch(err) { message("registerMessage", err.message); }
+});
+
+async function loadDashboard() {
+  try {
+    const me = await api("admin_me");
+    loggedIn = true;
+    $("dashboard").classList.remove("hidden");
+    $("companyTitle").textContent = me.company;
+    $("points").textContent = me.points;
+  } catch {
+    loggedIn = false;
+    $("dashboard").classList.add("hidden");
+  }
+}
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = new FormData(e.currentTarget);
+  try {
+    const result = await api("admin_login", Object.fromEntries(f.entries()));
+    message("loginMessage", "مرحبا " + result.company, "ok");
+    $("companyTitle").textContent = result.company;
+    $("points").textContent = result.points;
+    $("dashboard").classList.remove("hidden");
+    loggedIn = true;
+    e.currentTarget.reset();
+    setTimeout(() => $("dashboard").scrollIntoView({behavior:"smooth"}), 100);
+  } catch(err) { message("loginMessage", err.message); }
+});
+$("logoutBtn").addEventListener("click", async () => {
+  try { await api("admin_logout"); } catch {}
+  loggedIn = false;
+  $("dashboard").classList.add("hidden");
+  message("loginMessage", "تم تسجيل الخروج.", "ok");
+});
+
+$("searchForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = new FormData(e.currentTarget);
+  try {
+    const result = await api("admin_search", Object.fromEntries(f.entries()));
+    $("resultCount").textContent = result.count;
+    $("results").innerHTML = result.users.map(u => `
+      <article class="person">
+        <h3>${escapeHtml(u.name)} · ${escapeHtml(u.age)} سنة</h3>
+        <p>📍 ${escapeHtml(u.city)}<br>🛠 ${escapeHtml((u.skills||[]).join("، "))}<br>📞 ${escapeHtml(u.phoneMasked)}</p>
+        <p>${escapeHtml(u.notes || "لا توجد ملاحظات")}</p>
+        <span class="pill">${u.jobType === "temporary" ? "مؤقت" : u.jobType === "permanent" ? "دائم" : "مؤقت أو دائم"}</span>
+      </article>`).join("") || '<div class="notice">ما لقيناش نتائج مطابقة.</div>';
+    drawResultsMap(result.users);
+    message("searchMessage", "تم البحث بنجاح.", "ok");
+  } catch(err) {
+    message("searchMessage", err.message);
+    $("results").innerHTML = "";
+    $("resultsMap").classList.add("hidden");
+  }
+});
+function drawResultsMap(users) {
+  const valid = users.filter(u => Number.isFinite(Number(u.latitude)) && Number.isFinite(Number(u.longitude)));
+  if (!valid.length) { $("resultsMap").classList.add("hidden"); return; }
+  $("resultsMap").classList.remove("hidden");
+  if (!resultsMap) {
+    resultsMap = L.map("resultsMap").setView([valid[0].latitude, valid[0].longitude], 10);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19, attribution: '&copy; OpenStreetMap'
+    }).addTo(resultsMap);
+    resultsLayer = L.layerGroup().addTo(resultsMap);
+  }
+  resultsLayer.clearLayers();
+  const bounds = [];
+  valid.forEach(u => {
+    const p = [Number(u.latitude), Number(u.longitude)];
+    bounds.push(p);
+    L.marker(p).bindPopup(`<b>${escapeHtml(u.name)}</b><br>${escapeHtml(u.age)} سنة<br>${escapeHtml((u.skills||[]).join("، "))}<br>${escapeHtml(u.phoneMasked)}`).addTo(resultsLayer);
+  });
+  resultsMap.fitBounds(bounds, {padding:[25,25], maxZoom:13});
+  setTimeout(() => resultsMap.invalidateSize(), 150);
+}
+loadDashboard();
+</script>
+</body>
+</html>
