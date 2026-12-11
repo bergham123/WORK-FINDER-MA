@@ -1,13 +1,14 @@
-
-name = "work-finder-api"
+name = "work-finder-ma"
 main = "src/index.js"
 compatibility_date = "2026-12-11"
 
-[vars]
-# ...
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
 
-ALLOWED_ORIGIN = "https://work-finder-ma.velora.workers.dev/"
-GITHUB_BRANCH = "main"
+[vars]
 GITHUB_OWNER = "bergham123"
 GITHUB_REPO = "WORK-FINDER-MA"
-# ...
+GITHUB_BRANCH = "main"
+INITIAL_COMPANY_POINTS = "10"
